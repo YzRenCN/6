@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>欢迎光临</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{display:flex;align-items:center;justify-content:center;background:#fdf6ec;
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#5a4636;
+    overflow:auto;padding:16px}
+  .card{width:min(92vw,420px);background:#fff;border-radius:20px;padding:30px 22px;text-align:center;
+    box-shadow:0 10px 36px rgba(160,120,80,.18)}
+  .emoji{font-size:48px;margin-bottom:6px}
+  h1{font-size:21px;margin:6px 0}
+  p{font-size:14px;opacity:.75;line-height:1.7;margin:6px 0 20px}
+  button{font-size:16px;border:0;border-radius:999px;padding:11px 26px;margin:4px;cursor:pointer;
+    background:#f4a259;color:#fff;font-weight:600}
+  button.alt{background:#e8dccd;color:#6b5848}
+  .bar{height:10px;background:#f1e7da;border-radius:99px;overflow:hidden;margin:18px 0 10px}
+  .bar i{display:block;height:100%;width:0;background:#f4a259;transition:width .18s linear}
+  .photo{display:block;max-width:100%;height:auto;border-radius:12px;margin:8px auto 4px}
+  #stage2,#stage3{display:none}
+  #scare{position:fixed;inset:0;z-index:999;display:none;background:#000;align-items:center;justify-content:center}
+  #scare img{width:100vw;height:100vh;object-fit:cover;animation:zoom .35s ease-out forwards}
+  #scare .x{position:absolute;top:10px;right:14px;color:#fff;font-size:13px;opacity:.8;
+    z-index:1000;background:rgba(0,0,0,.45);padding:4px 10px;border-radius:999px;cursor:pointer}
+  @keyframes zoom{from{transform:scale(.1)}to{transform:scale(1)}}
+  .shake{animation:shake .08s infinite}
+  @keyframes shake{0%{transform:translate(2px,1px)}50%{transform:translate(-2px,-1px)}100%{transform:translate(1px,-2px)}}
+</style>
+</head>
+<body>
+<div class="card" id="card">
+
+  <div id="stage1">
+    <h1>欢迎来到小小花园</h1>
+
+    <img class="photo"
+         src="https://ys-c.ysepan.com/v0/yangrenhyx/Aea1A6TtgQMIC5oUVTFzU/8-XKCghDSjI2MTIwNQkyMzA4NTYuNjQOb-zys/37250417ac25af6a7a33ac58a213b694.jpg"
+         alt="小小花园图片">
+
+    <p>昔人已乘黄鹤去，<br>此地空余黄鹤楼......</p>
+    <h1 style="font-size:18px">你是否已满18周岁？</h1>
+    <button id="yes">我已满18周岁</button>
+    <button class="alt" id="no">我没有18周岁</button>
+  </div>
+
+  <div id="stage2">
+    <div class="emoji">⏳</div>
+    <h1>正在为你打开花园大门…</h1>
+    <div class="bar"><i id="fill"></i></div>
+    <p id="msg" style="margin:0">加载中，请稍候</p>
+  </div>
+
+</div>
+
+<div id="scare">
+  <img id="img" alt="惊吓图片">
+  <span class="x" id="closeHint">点击任意处或按 Esc 关闭</span>
+</div>
+
+<script>
+// 惊吓图片（已替换为你提供的新链接）
+const IMAGE_URL = "https://ys-c.ysepan.com/v0/yangrenhyx/Aua1A6TtgQMID3XkR0pVeJ/zObKCghDSzI2MTIwNQkyMzIyNTkuOTQpkF0_A/640.webp";
+// 惊吓音效（可选）：填音频链接，留空则只用震动和闪屏
+const SOUND_URL = "https://downsc.chinaz.net/Files/DownLoad/sound1/202310/y2198.mp3";
+
+const $ = id => document.getElementById(id);
+const msgs = ["正在准备资源…","正在加载播放器…","快好了，别走开…","99%，新世界…"];
+
+function start(){
+  $("stage1").style.display = "none";
+  $("stage2").style.display = "block";
+  let p = 0, i = 0;
+  const t = setInterval(() => {
+    p += p < 80 ? 9 : (p < 98 ? 2 : 0.2);
+    p = Math.min(p, 99);
+    $("fill").style.width = p + "%";
+    if (p > 25*(i+1) && i < msgs.length-1) i++;
+    $("msg").textContent = msgs[i];
+    if (p >= 99){
+      clearInterval(t);
+      setTimeout(scare, 1800 + Math.random()*1500);
+    }
+  }, 180);
+}
+
+function scare(){
+  const s = $("scare"), img = $("img");
+  img.onerror = () => { img.alt = "惊吓图片链接无效，请修改 IMAGE_URL"; };
+  img.src = IMAGE_URL;
+  s.style.display = "flex";
+  document.body.classList.add("shake");
+  try{
+    if (navigator.vibrate) navigator.vibrate([200,80,200]);
+    if (SOUND_URL){ const a = new Audio(SOUND_URL); a.volume = 1; a.play().catch(()=>{}); }
+  }catch(e){}
+  setTimeout(()=>document.body.classList.remove("shake"), 900);
+}
+
+function closeScare(){ $("scare").style.display = "none"; }
+
+$("yes").onclick = start;
+$("no").onclick = start;
+$("scare").onclick = closeScare;
+$("closeHint").onclick = closeScare;
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeScare(); });
+</script>
+</body>
+</html>
